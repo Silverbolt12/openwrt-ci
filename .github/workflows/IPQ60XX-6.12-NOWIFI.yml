@@ -83,29 +83,11 @@ jobs:
     - name: Load Custom Configuration(加载自定义配置)
       run: |
         cd $OPENWRT_PATH
-        # 这里的路径保持你原来的逻辑
+        # 仓库根目录若有 files/，覆盖进固件源码树（没有也不报错）
+        [ -d "$GITHUB_WORKSPACE/files" ] && cp -r "$GITHUB_WORKSPACE/files/." ./ || true
         chmod +x $GITHUB_WORKSPACE/$DIY_SCRIPT
         $GITHUB_WORKSPACE/$DIY_SCRIPT
-        
-        # 1. 覆盖你的原始配置
         cp $GITHUB_WORKSPACE/$CONFIG_FILE .config
-        
-        # 2. 补丁：确保 Lucky 在 APK 模式下能被识别
-        # 某些 6.12 APK 分支如果找不到包，手动追加到 config 末尾
-        echo "CONFIG_PACKAGE_lucky=y" >> .config
-        echo "CONFIG_PACKAGE_luci-app-lucky=y" >> .config
-        echo "CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y" >> .config
-        
-        # 3. 执行补全
-        make defconfig
-
-    - name: Load Custom Configuration(加载自定义配置)
-      run: |
-        [ -e files ] && mv files $OPENWRT_PATH/files
-        cp $CONFIG_FILE $OPENWRT_PATH/.config
-        chmod +x $DIY_SCRIPT
-        $GITHUB_WORKSPACE/$DIY_SCRIPT
-        cd $OPENWRT_PATH
         make defconfig
 
     - name: Download DL Package(下载DL软件包)
@@ -148,7 +130,7 @@ jobs:
         body: |
           **OpenWrt Firmware for ZN_M2 (兆能 M2)**
           - 核心：基于 Linux 6.12 内核 & NSS 加速
-          - 插件：Passwall, SmartDNS, Lucky, ZeroTier, udpxy
+          - 插件：OpenClash、Lucky、ZeroTier、TTYD、udpxy、UPnP、Argon 主题、自动重启
           - 特性：极致精简 (无 WIFI / 无 Docker / 无 USB 驱动)
           - 默认地址: `192.168.2.1` | 密码: `password`
           ---
